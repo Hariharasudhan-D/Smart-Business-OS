@@ -114,8 +114,6 @@ public class SalesFeedController {
     List<Object> args = new ArrayList<>(shopArgs);
     args.addAll(webArgs);
 
-    Long total = jdbc.queryForObject("select count(*) from (" + union + ") f", Long.class, args.toArray());
-
     List<Object> pageArgs = new ArrayList<>(args);
     pageArgs.add(pageSize);
     pageArgs.add((long) page * pageSize);
@@ -130,6 +128,11 @@ public class SalesFeedController {
             rs.getString("payment_mode"), rs.getString("delivery_type"), rs.getBigDecimal("delivery_charge"),
             rs.getBigDecimal("subtotal"), rs.getBigDecimal("discount"), rs.getBigDecimal("total")),
         pageArgs.toArray());
+
+    // A short page reveals the total unless the offset is past the end.
+    long total = rows.size() < pageSize && (page == 0 || !rows.isEmpty())
+        ? (long) page * pageSize + rows.size()
+        : jdbc.queryForObject("select count(*) from (" + union + ") f", Long.class, args.toArray());
 
     Map<String, List<Item>> itemsBySale = new LinkedHashMap<>();
     List<String> shopIds = rows.stream().filter(r -> r.source().equals("shop")).map(Row::id).toList();
@@ -167,7 +170,7 @@ public class SalesFeedController {
           itemsBySale.getOrDefault(r.id(), Collections.emptyList()),
           r.subtotal(), r.discount(), r.total());
     }).toList();
-    return PageResult.of(sales, total == null ? 0 : total, page, pageSize);
+    return PageResult.of(sales, total, page, pageSize);
   }
 
   private static String marks(int n) {

@@ -30,9 +30,9 @@ public class HealthController {
     this.jdbc = jdbc;
   }
 
-  @GetMapping("/api/health")
+  @GetMapping(value = "/api/health", produces = "application/json")
   public Map<String, String> health() {
-    return Map.of("status", "ok");
+    return Map.of("status", "OK");
   }
 
   @GetMapping("/api/health/db")

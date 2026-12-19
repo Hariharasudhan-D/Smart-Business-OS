@@ -2,7 +2,7 @@
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "buildCommand": "npm run build",
   "outputDirectory": "dist",
-  "rewrites": [{ "source": "/((?!assets/|downloads/).*)", "destination": "/index.html" }],
+  "rewrites": [{ "source": "/((?!api/|assets/|downloads/).*)", "destination": "/index.html" }],
   "headers": [
     {
       "source": "/(.*)",

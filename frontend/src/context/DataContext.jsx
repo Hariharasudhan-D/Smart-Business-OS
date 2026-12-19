@@ -1,4 +1,4 @@
-import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { productsApi } from '../api/products';
 import { purchasesApi } from '../api/purchases';
 import { customersApi } from '../api/customers';
@@ -20,11 +20,13 @@ export function DataProvider({ children }) {
   const [sellers, setSellers] = useState([]);
   const [websiteSales, setWebsiteSales] = useState([]);
 
+  const pending = useRef(null);
   const load = useCallback(() => {
+    if (pending.current) return pending.current;
     setLoading(true);
     const slowTimer = setTimeout(() => setSlow(true), 5000);
     setLoadError('');
-    return Promise.all([productsApi.list(), purchasesApi.list(), customersApi.list(), salesApi.list(), sellersApi.list(), websiteSalesApi.list()])
+    pending.current = Promise.all([productsApi.list(), purchasesApi.list(), customersApi.list(), salesApi.list(), sellersApi.list(), websiteSalesApi.list()])
       .then(([pr, pu, cu, sa, se, ws]) => {
         setProducts(pr);
         setPurchases(pu);
@@ -35,10 +37,12 @@ export function DataProvider({ children }) {
       })
       .catch((err) => setLoadError(err.message))
       .finally(() => {
+        pending.current = null;
         clearTimeout(slowTimer);
         setSlow(false);
         setLoading(false);
       });
+    return pending.current;
   }, []);
 
   useEffect(() => {

@@ -23,7 +23,7 @@ function ProductImage({ product }) {
   if (failed || !product.image) {
     return <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-indigo-50 text-sm font-semibold text-indigo-600">{product.name.charAt(0)}</div>;
   }
-  return <img src={product.image} alt="" onError={() => setFailed(true)} className="h-10 w-10 rounded-lg object-cover" />;
+  return <img loading="lazy" decoding="async" src={product.image} alt="" onError={() => setFailed(true)} className="h-10 w-10 rounded-lg object-cover" />;
 }
 // onSaved receives the new product, so the sale / purchase forms can create one inline and select it.
 export function ProductFormModal({ product, onClose, onSaved, defaultKind }) {

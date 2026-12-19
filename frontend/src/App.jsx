@@ -1,18 +1,19 @@
+import { lazy, Suspense } from 'react';
 import { Navigate, Outlet, Route, Routes, useLocation } from 'react-router-dom';
 import { useAuth } from './context/AuthContext';
 import { DataProvider } from './context/DataContext';
 import Login from './pages/Login';
 import Layout from './components/layout/Layout';
-import Overview from './pages/Overview';
-import Products from './pages/Products';
-import Purchases from './pages/Purchases';
-import Sellers from './pages/Sellers';
-import Contacts from './pages/Contacts';
-import Customers from './pages/Customers';
-import CustomerDetail from './pages/CustomerDetail';
-import Sales from './pages/Sales';
-import InvoiceDetail from './pages/InvoiceDetail';
-import DownloadApp from './pages/DownloadApp';
+const Overview = lazy(() => import('./pages/Overview'));
+const Products = lazy(() => import('./pages/Products'));
+const Purchases = lazy(() => import('./pages/Purchases'));
+const Sellers = lazy(() => import('./pages/Sellers'));
+const Contacts = lazy(() => import('./pages/Contacts'));
+const Customers = lazy(() => import('./pages/Customers'));
+const CustomerDetail = lazy(() => import('./pages/CustomerDetail'));
+const Sales = lazy(() => import('./pages/Sales'));
+const InvoiceDetail = lazy(() => import('./pages/InvoiceDetail'));
+const DownloadApp = lazy(() => import('./pages/DownloadApp'));
 // Everything except /login needs the admin to be signed in; data is only fetched once they are.
 function RequireAuth() {
   const { isAuthenticated } = useAuth();
@@ -26,6 +27,7 @@ function RequireAuth() {
 }
 export default function App() {
   return (
+    <Suspense fallback={<div role="status" className="p-4 text-slate-500">Loading...</div>}>
     <Routes>
       <Route path="/download" element={<DownloadApp />} />
       <Route path="/login" element={<Login />} />
@@ -48,5 +50,6 @@ export default function App() {
       </Route>
       </Route>
     </Routes>
+    </Suspense>
   );
 }

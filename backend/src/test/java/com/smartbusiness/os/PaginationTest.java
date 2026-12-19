@@ -110,7 +110,9 @@ class PaginationTest {
       QueryStats.begin();
       feed.feed(0, 50, null, LocalDate.of(2041, 2, 1), LocalDate.of(2041, 2, 28));
       long feedQueries = QueryStats.end()[0];
-      Assertions.assertTrue(feedQueries <= 4, "sales page used " + feedQueries + " queries");
+      Assertions.assertEquals(3, feedQueries, "A short mixed page needs no count query");
+      Assertions.assertEquals(4, feed.feed(1, 3, null, LocalDate.of(2041, 2, 1), LocalDate.of(2041, 2, 28)).total());
+      Assertions.assertEquals(4, feed.feed(2, 3, null, LocalDate.of(2041, 2, 1), LocalDate.of(2041, 2, 28)).total());
       QueryStats.begin();
       purchases.search(LocalDate.of(2041, 3, 1), LocalDate.of(2041, 3, 31), null, 0, 50).getContent().forEach(p -> p.getItems().size());
       long purchaseQueries = QueryStats.end()[0];

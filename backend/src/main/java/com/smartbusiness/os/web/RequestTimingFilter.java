@@ -21,7 +21,7 @@ public class RequestTimingFilter extends OncePerRequestFilter {
   private static final Logger log = LoggerFactory.getLogger(RequestTimingFilter.class);
   private final long thresholdMs;
 
-  public RequestTimingFilter(@Value("${app.log.slow-request-ms:0}") long thresholdMs) {
+  public RequestTimingFilter(@Value("${app.log.slow-request-ms:500}") long thresholdMs) {
     this.thresholdMs = thresholdMs;
   }
 
@@ -39,11 +39,10 @@ public class RequestTimingFilter extends OncePerRequestFilter {
     } finally {
       long ms = (System.nanoTime() - start) / 1_000_000;
       long[] db = QueryStats.end();
-      if (ms >= thresholdMs) {
-        // Search text can be a customer's name: keep it out of the logs.
-        String query = request.getQueryString() == null ? null : request.getQueryString().replaceAll("(^|&)q=[^&]*", "$1q=***");
-        log.info("{} {}{} {} ms ({}) · {} queries, {} ms in database",
-            request.getMethod(), request.getRequestURI(), query == null ? "" : "?" + query, ms, response.getStatus(), db[0], db[1]);
+      if (ms >= thresholdMs || response.getStatus() >= 500) {
+        // Omit all query parameters, including encoded search terms.
+        log.info("{} {} {} ms ({}) - {} queries, {} ms in database",
+            request.getMethod(), request.getRequestURI(), ms, response.getStatus(), db[0], db[1]);
       }
     }
   }

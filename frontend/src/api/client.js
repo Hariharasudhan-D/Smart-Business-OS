@@ -10,7 +10,7 @@ const STARTING = [502, 503, 504];
 
 /**
  * A sleeping Render server answers 502/503/504 (or drops the connection) for up to about a minute
- * while it starts. Those are retried for ~90 s; writes only on 502/503/504, which never reach the app.
+ * while it starts. Retry reads only. A gateway timeout can occur after a write has committed.
  */
 export async function request(path, options = {}) {
   const isRead = (options.method ?? 'GET') === 'GET';
@@ -18,7 +18,7 @@ export async function request(path, options = {}) {
     try {
       return await requestOnce(path, options);
     } catch (err) {
-      const retryable = STARTING.includes(err.status) || (isRead && err.status === 'offline');
+      const retryable = isRead && (STARTING.includes(err.status) || err.status === 'offline');
       if (!retryable || attempt >= 15) throw err;
       await sleep(6000);
     }

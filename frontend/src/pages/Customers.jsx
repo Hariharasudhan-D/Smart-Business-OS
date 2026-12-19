@@ -1,8 +1,7 @@
-import { useMemo, useState } from 'react';
+import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Mail, Pencil, Phone, Trash2 } from 'lucide-react';
 import { useData } from '../context/DataContext';
-import { customerStats } from '../utils/customerStats';
 import { formatDate, formatINR } from '../utils/format';
 import Button from '../components/ui/Button';
 import Card from '../components/ui/Card';
@@ -12,18 +11,16 @@ import EmptyState from '../components/ui/EmptyState';
 import PageHeader from '../components/ui/PageHeader';
 import SearchInput from '../components/ui/SearchInput';
 import { Skeleton } from '../components/ui/Skeleton';
+import { useContactRows } from '../utils/useContactRows';
+
 export default function Customers() {
   const { customers, sales, loading, deleteCustomer } = useData();
-  const [search, setSearch] = useState('');
   const [editing, setEditing] = useState(null);
   const [deleting, setDeleting] = useState(null);
   const [busy, setBusy] = useState(false);
-  const rows = useMemo(() => {
-    const q = search.trim().toLowerCase();
-    return customers
-      .filter((c) => !q || c.name.toLowerCase().includes(q) || c.phone.includes(q) || c.email.toLowerCase().includes(q))
-      .map((c) => ({ customer: c, stats: customerStats(c.id, sales) }));
-  }, [customers, sales, search]);
+  const { rows, search, setSearch } = useContactRows(
+    customers, sales, 'id', 'customerId',
+  );
   return (
     <>
       <PageHeader
@@ -47,7 +44,7 @@ export default function Customers() {
         </Card>
       ) : (
         <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
-          {rows.map(({ customer: c, stats }) => (
+          {rows.map(({ contact: c, orders, spent, last }) => (
             <Card key={c.id}>
               <div className="flex items-start justify-between gap-2">
                 <div className="flex min-w-0 items-center gap-3">
@@ -85,15 +82,15 @@ export default function Customers() {
               </div>
               <div className="mt-4 grid grid-cols-3 gap-2 border-t border-slate-100 pt-4 text-center [&>div]:min-w-0 [&_.text-base]:text-sm sm:[&_.text-base]:text-base">
                 <div>
-                  <div className="text-base font-semibold text-slate-900">{stats.totalOrders}</div>
+                  <div className="text-base font-semibold text-slate-900">{orders}</div>
                   <div className="text-xs text-slate-500">Orders</div>
                 </div>
                 <div>
-                  <div className="text-base font-semibold text-slate-900">{formatINR(stats.totalSpent)}</div>
+                  <div className="text-base font-semibold text-slate-900">{formatINR(spent)}</div>
                   <div className="text-xs text-slate-500">Spent</div>
                 </div>
                 <div>
-                  <div className="text-base font-semibold text-slate-900">{stats.lastPurchase ? formatDate(stats.lastPurchase) : '-'}</div>
+                  <div className="text-base font-semibold text-slate-900">{last ? formatDate(last) : '-'}</div>
                   <div className="text-xs text-slate-500">Last purchase</div>
                 </div>
               </div>

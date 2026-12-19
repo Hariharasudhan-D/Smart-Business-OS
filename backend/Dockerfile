@@ -15,5 +15,6 @@ COPY --from=build --chown=app:app /app/target/os-backend-*.jar app.jar
 USER app
 EXPOSE 8080
 # Small-memory settings for Render's free plan (512 MB) and a faster start
+ENV DEBUG=false
 ENV JAVA_TOOL_OPTIONS="-XX:MaxRAMPercentage=75 -XX:+UseSerialGC -Xss512k -XX:TieredStopAtLevel=1"
 ENTRYPOINT ["java", "-jar", "app.jar"]

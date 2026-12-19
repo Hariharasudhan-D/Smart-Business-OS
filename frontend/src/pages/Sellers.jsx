@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useState } from 'react';
 import { Mail, MapPin, Pencil, Phone, Trash2 } from 'lucide-react';
 import { useData } from '../context/DataContext';
 import { formatDate, formatINR } from '../utils/format';
@@ -10,27 +10,17 @@ import EmptyState from '../components/ui/EmptyState';
 import PageHeader from '../components/ui/PageHeader';
 import SearchInput from '../components/ui/SearchInput';
 import { Skeleton } from '../components/ui/Skeleton';
+import { useContactRows } from '../utils/useContactRows';
+
 export default function Sellers() {
   const { sellers, purchases, loading, deleteSeller } = useData();
-  const [search, setSearch] = useState('');
   const [editing, setEditing] = useState(null);
   const [deleting, setDeleting] = useState(null);
   const [busy, setBusy] = useState(false);
   // Purchase stats are matched to a seller by name.
-  const rows = useMemo(() => {
-    const q = search.trim().toLowerCase();
-    return sellers
-      .filter((s) => !q || s.name.toLowerCase().includes(q) || s.phone.includes(q) || s.email.toLowerCase().includes(q))
-      .map((seller) => {
-        const mine = purchases.filter((p) => p.supplier === seller.name);
-        return {
-          seller,
-          orders: mine.length,
-          spent: mine.reduce((sum, p) => sum + p.total, 0),
-          last: mine.reduce((l, p) => (!l || p.date > l ? p.date : l), null),
-        };
-      });
-  }, [sellers, purchases, search]);
+  const { rows, search, setSearch } = useContactRows(
+    sellers, purchases, 'name', 'supplier',
+  );
   return (
     <>
       <PageHeader
@@ -53,7 +43,7 @@ export default function Sellers() {
         </Card>
       ) : (
         <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
-          {rows.map(({ seller: s, orders, spent, last }) => (
+          {rows.map(({ contact: s, orders, spent, last }) => (
             <Card key={s.id}>
               <div className="flex items-start justify-between gap-2">
                 <div className="flex min-w-0 items-center gap-3">
