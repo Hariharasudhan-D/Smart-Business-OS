@@ -23,7 +23,7 @@ export default function DownloadApp() {
           <p className="text-sm font-semibold uppercase tracking-[0.2em] text-indigo-300">Version {APP_VERSION}</p>
           <h1 className="mt-3 max-w-xl text-3xl font-bold tracking-tight sm:text-5xl">Your shop, ready wherever you are.</h1>
           <p className="mt-5 max-w-xl text-base leading-7 text-slate-300">
-            Install this update over your existing app. Sign in and tap Shop AI at the bottom right to ask about sales and purchases. You can check for future updates on Home or the sign-in screen.
+            Sign in and tap Shop AI at the bottom right to ask about sales and purchases. If you see Update, tap it once to enable automatic updates at startup.
           </p>
 
           <a

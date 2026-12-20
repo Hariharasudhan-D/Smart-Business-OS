@@ -45,8 +45,8 @@ npx eas-cli@latest build -p android --profile preview
 
 Version 1.1.0 checks on launch. The original 1.1.1 and 1.1.2 APKs require one tap on
 **Update** on Home or the sign-in screen to start receiving background updates.
-After the Shop AI background update is installed, compatible updates download at startup
-and apply on the next cold launch. The Update button can apply them immediately.
+Once the startup updater is installed, compatible updates download and apply before
+the shop opens. An offline or slow connection leaves the installed version usable.
 
 Each installed runtime needs its own Expo publication. For compatible Android JavaScript
 changes set SHOP_UPDATE_RUNTIME to 1.1.0, 1.1.1 or 1.1.2 for each respective EAS update.
@@ -63,7 +63,7 @@ For native dependency, permission, Expo SDK, or breaking API changes:
 3. Put the APK at `frontend/public/downloads/geethus-corner-VERSION.apk` and update the website's
    `APP_VERSION` in `frontend/src/pages/DownloadApp.jsx`.
 4. Set `MOBILE_LATEST_VERSION` and `MOBILE_RELEASE_NOTES` on the backend, then deploy the backend
-   and website. The stable `/download` page will be offered to users the next time they tap **Update**.
+   and website. Share the stable `/download` page when native upgrades are needed.
 
 Never change `android.package` or the EAS Android signing credential. Those two values allow a new
 APK to install over the existing app and preserve its data.

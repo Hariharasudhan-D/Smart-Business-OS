@@ -13,19 +13,30 @@ import HomeScreen from './src/HomeScreen';
 import SaleScreen from './src/SaleScreen';
 import DataScreen from './src/DataScreen';
 import ShopChat from './src/ShopChat';
-import { prepareUpdate } from './src/appUpdates';
+import { applyLaunchUpdate } from './src/appUpdates';
 
 export default function App() {
+  const [status, setStatus] = useState('Checking for updates…');
   useEffect(() => {
-    prepareUpdate().catch(() => {
-      // Offline launches continue with the installed bundle.
+    let active = true;
+    applyLaunchUpdate(message => {
+      if (active) setStatus(message);
+    }, () => active).finally(() => {
+      if (active) setStatus('');
     });
+    return () => { active = false; };
   }, []);
   return (
     <SafeAreaProvider>
       <LangProvider>
         <StatusBar style="dark" />
-        <Root />
+        {status ? (
+          <View style={[styles.fill, styles.center, { gap: 14 }]}>
+            <Image source={require('./assets/logo-mark.png')} style={styles.logo} />
+            <ActivityIndicator color={colors.primary} />
+            <Text accessibilityLiveRegion="polite" style={styles.brandSub}>{status}</Text>
+          </View>
+        ) : <Root />}
       </LangProvider>
     </SafeAreaProvider>
   );

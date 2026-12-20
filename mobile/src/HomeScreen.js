@@ -8,7 +8,6 @@ import { colors, radius, shadow } from './theme';
 import { Card, Notice } from './ui';
 import ReminderSheet, { BLUE } from './ReminderSheet';
 import { useReminders } from './reminders';
-import UpdateButton from './UpdateButton';
 
 const PERIODS = ['today', 'yesterday', 'dayBefore', 'thisWeek'];
 
@@ -109,7 +108,6 @@ export default function HomeScreen({ refreshKey }) {
         <Text style={[styles.greeting, { flex: 1 }]} numberOfLines={1}>
           {greeting}
         </Text>
-        <UpdateButton compact />
         <Pressable
           onPress={() => setReminderOpen(true)}
           style={({ pressed }) => [styles.reminderBtn, pressed && { opacity: 0.85 }]}
