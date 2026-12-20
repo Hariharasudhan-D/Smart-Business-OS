@@ -5,7 +5,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { currentChatToken } from './api';
 import { colors } from './theme';
 
-const endpoint = process.env.EXPO_PUBLIC_CHAT_URL || (__DEV__ ? 'http://localhost:8090' : 'https://smart-business-os-kbgd.vercel.app');
+const endpoint = process.env.EXPO_PUBLIC_CHAT_URL || 'https://smart-business-os-kbgd.vercel.app';
 const labels = { get_business_summary: 'Business report', find_sales: 'Sales', find_purchases: 'Purchases', rank_buyers: 'Buyer ranking · Sales' };
 
 async function ask(question, messages, token) {
@@ -62,8 +62,8 @@ export default function ShopChat() {
   return (
     <>
       <Pressable accessibilityRole="button" accessibilityLabel="Shop AI" style={styles.button} onPress={() => setOpen(true)}>
-        <Ionicons name="chatbubble-ellipses" size={22} color={colors.primary} />
-        <Text style={styles.title}>Shop AI</Text>
+        <Ionicons name="chatbubble-ellipses" size={22} color="#fff" />
+        <Text style={{ color: '#fff', fontWeight: '700' }}>Shop AI</Text>
       </Pressable>
       <Modal visible={open} animationType="slide" onRequestClose={() => setOpen(false)}>
         <SafeAreaView style={styles.fill}>
@@ -118,7 +118,7 @@ const styles = StyleSheet.create({
   record: { backgroundColor: colors.primarySoft, padding: 12, gap: 10, marginVertical: 6, borderRadius: 12 },
   field: { flexDirection: 'row', gap: 8, borderTopWidth: 1, borderColor: colors.line, paddingTop: 6 },
   fill: { flex: 1, backgroundColor: colors.bg },
-  button: { alignItems: 'center', justifyContent: 'center', paddingHorizontal: 6 },
+  button: { alignItems: 'center', justifyContent: 'center', paddingHorizontal: 12, paddingVertical: 5, minHeight: 50, backgroundColor: colors.primaryDark, borderRadius: 12 },
   title: { fontWeight: '600', color: colors.primaryDark },
   row: { backgroundColor: colors.card, padding: 16, gap: 14, flexDirection: 'row', alignItems: 'center' },
   thread: { padding: 16, gap: 12 },

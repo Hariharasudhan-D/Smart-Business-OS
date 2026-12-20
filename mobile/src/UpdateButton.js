@@ -1,13 +1,13 @@
 import { useRef, useState } from 'react';
 import { ActivityIndicator, Alert, Platform, Pressable, StyleSheet, Text } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { checkForAppUpdate, currentAppVersion, installCompatibleUpdate, openUpdateDownload } from './appUpdates';
+import { checkForAppUpdate, installCompatibleUpdate, openUpdateDownload } from './appUpdates';
 import { colors } from './theme';
 
 export default function UpdateButton({ compact = false }) {
   const [status, setStatus] = useState('idle');
   const inProgress = useRef(false);
-  if (Platform.OS === 'web' || currentAppVersion === 'development') return null;
+  if (Platform.OS === 'web') return null;
 
   const update = async () => {
     if (inProgress.current) return;
@@ -58,6 +58,6 @@ export default function UpdateButton({ compact = false }) {
 }
 
 const styles = StyleSheet.create({
-  button: { minHeight: 44, flexDirection: 'row', gap: 5, alignItems: 'center', justifyContent: 'center' },
+  button: { minHeight: 44, paddingHorizontal: 9, borderRadius: 12, backgroundColor: colors.primarySoft, flexDirection: 'row', gap: 5, alignItems: 'center', justifyContent: 'center' },
   label: { color: colors.primary, fontSize: 12, fontWeight: '600' },
 });

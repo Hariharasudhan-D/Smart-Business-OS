@@ -4,9 +4,11 @@ A deliberately simple app for the shop: **Home** (today's sales, sales / purchas
 
 Built with Expo (React Native). It talks to the Smart Business OS backend (`../backend`).
 
-Current signed Android release: **1.1.1 (version code 3)**. Download it from
+Current signed Android release: **1.1.2 (version code 4)**. Download it from
 https://smart-business-os.vercel.app/download after the website deployment completes.
-APK SHA-256: `A0248000ADCC62ABC3246E0BE6105798F9220DD09658FD510A215B1AEAD3B3B6`.
+APK SHA-256: `349FA031632D8D156C2463C085407219399475690B528E9EA6A666D947CCCB67`.
+
+Shop AI is included in this APK. Sign in and tap Shop AI at the bottom right. The app uses the hosted AI service unless EXPO_PUBLIC_CHAT_URL is set.
 
 ## 1. Point the app at the backend
 

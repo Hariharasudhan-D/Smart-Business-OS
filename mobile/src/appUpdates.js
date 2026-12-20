@@ -4,7 +4,7 @@ import { API_URL } from './config';
 
 const CHECK_TIMEOUT_MS = 15_000;
 
-export const currentAppVersion = Updates.runtimeVersion || 'development';
+export const currentAppVersion = Updates.runtimeVersion || require('../app.json').expo.version;
 
 function versionParts(version) {
   const parts = String(version || '')
