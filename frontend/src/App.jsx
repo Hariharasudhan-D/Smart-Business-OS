@@ -3,6 +3,7 @@ import { Navigate, Outlet, Route, Routes, useLocation } from 'react-router-dom';
 import { useAuth } from './context/AuthContext';
 import { DataProvider } from './context/DataContext';
 import Login from './pages/Login';
+import ShopChat from './components/ShopChat';
 import Layout from './components/layout/Layout';
 const Overview = lazy(() => import('./pages/Overview'));
 const Products = lazy(() => import('./pages/Products'));
@@ -22,6 +23,7 @@ function RequireAuth() {
   return (
     <DataProvider>
       <Outlet />
+      <ShopChat />
     </DataProvider>
   );
 }

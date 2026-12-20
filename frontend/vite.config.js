@@ -7,13 +7,14 @@ import react from '@vitejs/plugin-react';
  * cannot be put in frames. If something is ever injected into a page, it cannot load outside scripts
  * or send the saved sign-in anywhere else.
  */
-function contentSecurityPolicy(apiUrl) {
+function contentSecurityPolicy(apiUrl, chatUrl) {
   let apiOrigin = '';
   try {
     if (/^https?:\/\//.test(apiUrl)) apiOrigin = new URL(apiUrl).origin;
   } catch {
     // relative /api: same origin
   }
+  if (/^https?:\/\//.test(chatUrl)) apiOrigin += ' ' + new URL(chatUrl).origin;
   const policy = [
     "default-src 'self'",
     "script-src 'self'",
@@ -38,7 +39,7 @@ function contentSecurityPolicy(apiUrl) {
 export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, process.cwd(), 'VITE_');
   return {
-    plugins: [react(), contentSecurityPolicy(env.VITE_API_URL || '')],
+    plugins: [react(), contentSecurityPolicy(env.VITE_API_URL || '', env.VITE_CHAT_URL)],
     build: { sourcemap: false },
     server: {
       // Forward /api calls to the Java backend so the browser sees a single origin.

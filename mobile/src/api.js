@@ -11,6 +11,10 @@ import { API_URL } from './config';
 const SESSION_KEY = 'gc.session';
 const RENEW_WHEN_DAYS_LEFT = 30;
 let session = null;
+
+export function currentChatToken() {
+  return session?.token;
+}
 let onSignedOut = () => {};
 const secure = Platform.OS !== 'web';
 

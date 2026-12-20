@@ -12,6 +12,7 @@ import LoginScreen from './src/LoginScreen';
 import HomeScreen from './src/HomeScreen';
 import SaleScreen from './src/SaleScreen';
 import DataScreen from './src/DataScreen';
+import ShopChat from './src/ShopChat';
 
 export default function App() {
   return (
@@ -151,6 +152,7 @@ function Root() {
         <View style={styles.tabsInner}>
           <TabButton icon="home" label={t.home} active={tab === 'home'} onPress={() => setTab('home')} />
           <TabButton icon="add-circle" label={t.newSale} active={tab === 'sale'} onPress={() => setTab('sale')} big />
+          <ShopChat />
         </View>
       </View>
     </View>

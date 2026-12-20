@@ -1,0 +1,10 @@
+.env*
+.venv/
+__pycache__/
+.pytest_cache/
+node_modules/
+*.mjs
+package.json
+test/
+tests/
+smoke_groq.py
