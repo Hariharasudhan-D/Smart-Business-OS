@@ -4,3 +4,5 @@ dist
 backend/.env
 backend/target
 .eas-archive/
+# Local legacy checkout. The service lives in Hariharasudhan-D/Shop-AI-Chatbot.
+/app_ai_chatbot/

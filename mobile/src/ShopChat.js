@@ -5,7 +5,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { currentChatToken } from './api';
 import { colors } from './theme';
 
-const endpoint = process.env.EXPO_PUBLIC_CHAT_URL || (__DEV__ ? 'http://localhost:8090' : '');
+const endpoint = process.env.EXPO_PUBLIC_CHAT_URL || (__DEV__ ? 'http://localhost:8090' : 'https://smart-business-os-kbgd.vercel.app');
 const labels = { get_business_summary: 'Business report', find_sales: 'Sales', find_purchases: 'Purchases', rank_buyers: 'Buyer ranking · Sales' };
 
 async function ask(question, messages, token) {

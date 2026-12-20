@@ -1,7 +1,0 @@
-{
-  "name": "geethus-ai-chatbot",
-  "private": true,
-  "type": "module",
-  "engines": {"node": ">=22"},
-  "scripts": {"start": ".venv\\Scripts\\python.exe server.py", "test": ".venv\\Scripts\\python.exe -m pytest -q"}
-}

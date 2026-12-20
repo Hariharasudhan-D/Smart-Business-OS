@@ -39,7 +39,7 @@ function contentSecurityPolicy(apiUrl, chatUrl) {
 export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, process.cwd(), 'VITE_');
   return {
-    plugins: [react(), contentSecurityPolicy(env.VITE_API_URL || '', env.VITE_CHAT_URL)],
+    plugins: [react(), contentSecurityPolicy(env.VITE_API_URL || '', env.VITE_CHAT_URL || 'https://smart-business-os-kbgd.vercel.app')],
     build: { sourcemap: false },
     server: {
       // Forward /api calls to the Java backend so the browser sees a single origin.

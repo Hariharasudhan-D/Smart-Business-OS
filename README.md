@@ -124,3 +124,7 @@ Rules enforced by the server:
 - **Customers / Sellers**: add and edit, with purchase and sales history.
 - **Sales**: pick or create a customer and products inline; printable invoice page.
 - **Overview**: totals, sales vs purchases chart, top products, profit by selling product (selling price minus cost price), recent activity.
+
+## Shop AI
+
+The [Shop AI service](https://github.com/Hariharasudhan-D/Shop-AI-Chatbot) deploys separately. The web and mobile apps use https://smart-business-os-kbgd.vercel.app in production and http://localhost:8090 during development. Override these with VITE_CHAT_URL or EXPO_PUBLIC_CHAT_URL at build time. Keep database and Groq credentials on the AI server.

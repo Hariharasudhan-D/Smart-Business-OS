@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { MessageCircle, Send, X } from 'lucide-react';
 import { loadSession } from '../auth/session';
 
-const endpoint = import.meta.env.VITE_CHAT_URL || (import.meta.env.DEV ? 'http://localhost:8090' : '');
+const endpoint = import.meta.env.VITE_CHAT_URL || (import.meta.env.DEV ? 'http://localhost:8090' : 'https://smart-business-os-kbgd.vercel.app');
 const labels = { get_business_summary: 'Business report', find_sales: 'Sales', find_purchases: 'Purchases', rank_buyers: 'Buyer ranking · Sales' };
 
 async function ask(question, messages, token) {
