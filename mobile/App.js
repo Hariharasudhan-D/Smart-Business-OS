@@ -13,8 +13,14 @@ import HomeScreen from './src/HomeScreen';
 import SaleScreen from './src/SaleScreen';
 import DataScreen from './src/DataScreen';
 import ShopChat from './src/ShopChat';
+import { prepareUpdate } from './src/appUpdates';
 
 export default function App() {
+  useEffect(() => {
+    prepareUpdate().catch(() => {
+      // Offline launches continue with the installed bundle.
+    });
+  }, []);
   return (
     <SafeAreaProvider>
       <LangProvider>

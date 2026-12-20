@@ -43,9 +43,14 @@ npx eas-cli@latest build -p android --profile preview
 
 ## Publishing future updates
 
-Install Android version 1.1.1 or newer once to enable manual updates. Tap **Update** on the
-sign-in screen or on Home to check for and install a compatible Expo update. If a new
-APK is available, the button offers to open the download page.
+Version 1.1.0 checks on launch. The original 1.1.1 and 1.1.2 APKs require one tap on
+**Update** on Home or the sign-in screen to start receiving background updates.
+After the Shop AI background update is installed, compatible updates download at startup
+and apply on the next cold launch. The Update button can apply them immediately.
+
+Each installed runtime needs its own Expo publication. For compatible Android JavaScript
+changes set SHOP_UPDATE_RUNTIME to 1.1.0, 1.1.1 or 1.1.2 for each respective EAS update.
+Leave it unset for native builds. Recheck native dependencies before extending this list.
 
 Add an Expo access token as the GitHub Actions repository secret `EXPO_TOKEN`. The Android
 workflow publishes to the production channel when a push to `main` changes files under

@@ -50,14 +50,35 @@ export async function checkForAppUpdate() {
   };
 }
 
-export async function installCompatibleUpdate(onStatus) {
+let pendingDownload;
+
+async function downloadCompatibleUpdate(onStatus) {
   if (__DEV__ || !Updates.isEnabled || Platform.OS === 'web') return false;
   onStatus?.('checking');
   const update = await Updates.checkForUpdateAsync();
   if (!update.isAvailable) return false;
   onStatus?.('downloading');
   const downloaded = await Updates.fetchUpdateAsync();
-  if (!downloaded.isNew && !downloaded.isRollBackToEmbedded) return false;
+  return downloaded.isNew || downloaded.isRollBackToEmbedded;
+}
+
+// Share a single check between startup and the Update button. Only a manual
+// request may restart the app while the current session is in progress.
+export function prepareUpdate(onStatus) {
+  if (!pendingDownload) {
+    pendingDownload = downloadCompatibleUpdate(onStatus).then(ready => {
+      if (!ready) pendingDownload = undefined;
+      return ready;
+    }).catch(error => {
+      pendingDownload = undefined;
+      throw error;
+    });
+  }
+  return pendingDownload;
+}
+
+export async function installCompatibleUpdate(onStatus) {
+  if (!(await prepareUpdate(onStatus))) return false;
   onStatus?.('restarting');
   await Updates.reloadAsync();
   return true;
