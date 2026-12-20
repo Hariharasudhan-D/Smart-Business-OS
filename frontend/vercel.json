@@ -2,7 +2,10 @@
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "buildCommand": "npm run build",
   "outputDirectory": "dist",
-  "rewrites": [{ "source": "/((?!api/|assets/|downloads/).*)", "destination": "/index.html" }],
+  "rewrites": [
+    { "source": "/api/chat", "destination": "https://smart-business-os-kbgd.vercel.app/api/chat" },
+    { "source": "/((?!api/|assets/|downloads/).*)", "destination": "/index.html" }
+  ],
   "headers": [
     {
       "source": "/(.*)",

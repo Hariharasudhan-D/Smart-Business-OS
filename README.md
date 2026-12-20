@@ -127,4 +127,4 @@ Rules enforced by the server:
 
 ## Shop AI
 
-The [Shop AI service](https://github.com/Hariharasudhan-D/Shop-AI-Chatbot) deploys separately. The web and mobile apps use https://smart-business-os-kbgd.vercel.app in production and http://localhost:8090 during development. Override these with VITE_CHAT_URL or EXPO_PUBLIC_CHAT_URL at build time. Keep database and Groq credentials on the AI server.
+The [Shop AI service](https://github.com/Hariharasudhan-D/Shop-AI-Chatbot) deploys separately. Production web chat posts to /api/chat on the dashboard, which frontend/vercel.json forwards to https://smart-business-os-kbgd.vercel.app/api/chat. Android connects directly using EXPO_PUBLIC_CHAT_URL or the same AI host. Local web development uses VITE_CHAT_URL or http://localhost:8090. Keep database and Groq credentials on the AI server.
