@@ -4,8 +4,8 @@ import { ArrowDownRight, ArrowUpRight, Bike, IndianRupee, TrendingDown, Trending
 import { Bar, BarChart, CartesianGrid, Cell, Legend, Line, LineChart, Pie, PieChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 import { useData } from '../context/DataContext';
 import { reportApi } from '../api/report';
-import { saleLineTotal } from '../utils/calc';
-import { formatDate, formatINR, monthKey, todayISO } from '../utils/format';
+import { salesAnalysis } from '../utils/salesAnalysis';
+import { formatDate, formatINR, formatINR2, monthKey, todayISO } from '../utils/format';
 import Card from '../components/ui/Card';
 import Input from '../components/ui/Input';
 import Select from '../components/ui/Select';
@@ -105,26 +105,7 @@ export default function Overview() {
   const years = useMemo(() => (reports ? reports.y.rows.map((r) => toRow(r, r.key)) : []), [reports]);
   const sumOf = (rows) => rows.reduce((t, r) => ({ sales: t.sales + r.sales, purchases: t.purchases + r.purchases, profit: t.profit + r.profit }), { sales: 0, purchases: 0, profit: 0 });
   const yearTotals = sumOf(months);
-  const data = useMemo(() => {
-    const qtyByProduct = new Map();
-    const nameByKey = new Map();
-    const revenueByMode = new Map();
-    sales.forEach((s) =>
-      s.items.forEach((i) => {
-        // website items carry their own cake name instead of an OS product id
-        const key = i.productId ?? `name:${i.name}`;
-        nameByKey.set(key, products.find((p) => p.id === i.productId)?.name ?? i.name ?? 'Unknown product');
-        qtyByProduct.set(key, (qtyByProduct.get(key) ?? 0) + i.qty);
-        revenueByMode.set(s.paymentMode, (revenueByMode.get(s.paymentMode) ?? 0) + saleLineTotal(i));
-      }),
-    );
-    const topProducts = [...qtyByProduct.entries()]
-      .sort((a, b) => b[1] - a[1])
-      .slice(0, 5)
-      .map(([key, qty]) => ({ name: nameByKey.get(key), qty }));
-    const categories = [...revenueByMode.entries()].map(([name, value]) => ({ name, value: Math.round(value) })).sort((a, b) => b.value - a.value);
-    return { topProducts, categories };
-  }, [sales, products]);
+  const [metric, setMetric] = useState('orders');
   const rangeInput = useMemo(() => {
     const today = parseISO(todayISO());
     let from;
@@ -140,14 +121,19 @@ export default function Overview() {
     const days = Math.round((to - from) / 86400000) + 1;
     return { from, to, daily: days <= 62 };
   }, [rangePreset, customFrom, customTo]);
-  const [rangeReport, setRangeReport] = useState(null);
+  const data = useMemo(() => rangeInput.error ? null : salesAnalysis(
+    sales, products, toISO(rangeInput.from), toISO(rangeInput.to), metric,
+  ), [sales, products, rangeInput, metric]);
+  const [reportResult, setReportResult] = useState(null);
+  const currentReport = reportResult?.input === rangeInput ? reportResult : null;
+  const rangeReport = currentReport?.report;
   useEffect(() => {
     if (rangeInput.error) return undefined;
     let alive = true;
     reportApi
       .get(toISO(rangeInput.from), toISO(rangeInput.to), rangeInput.daily ? 'day' : 'month')
-      .then((r) => alive && setRangeReport(r))
-      .catch(() => alive && setRangeReport(null));
+      .then(report => alive && setReportResult({ input: rangeInput, report }))
+      .catch(() => alive && setReportResult({ input: rangeInput, failed: true }));
     return () => {
       alive = false;
     };
@@ -252,6 +238,10 @@ export default function Overview() {
           </div>
           {range.error ? (
             <p className="rounded-lg bg-amber-50 px-3 py-2 text-sm text-amber-800">{range.error}</p>
+          ) : currentReport?.failed ? (
+            <p role="alert" className="text-sm text-amber-800">Could not load the report for this period.</p>
+          ) : !rangeReport ? (
+            <Skeleton className="h-72" />
           ) : (
             <>
               <p className="mb-3 text-xs text-slate-500">
@@ -290,46 +280,66 @@ export default function Overview() {
           )}
         </Card>
 
-        <Card title="Top 5 selling products" className="lg:col-span-2">
-          {data.topProducts.length === 0 ? (
-            <EmptyState title="No sales yet" description="Your best sellers will appear here." />
-          ) : (
-            <ol className="space-y-4">
-              {data.topProducts.map((p, i) => (
-                <li key={p.name}>
-                  <div className="mb-1.5 flex items-baseline justify-between gap-3 text-sm">
-                    <span className="flex min-w-0 items-center gap-2">
+        {data && <>
+          <Card title="Top 5 products" className="lg:col-span-2" action={
+            <select aria-label="Rank products by" value={metric} onChange={e => setMetric(e.target.value)}
+              className="rounded-lg border border-slate-200 bg-white px-2 py-1.5 text-xs font-medium text-slate-700">
+              <option value="orders">By orders</option>
+              <option value="kg">By weight (kg)</option>
+              <option value="pcs">By pieces</option>
+            </select>
+          }>
+            <p className="mb-5 text-xs text-slate-500">{range.text} · Paid sales</p>
+            {!data.topProducts.length ? <EmptyState title="No matching products" description="Try another period or unit." /> : (
+              <ol className="space-y-4">
+                {data.topProducts.map((p, i) => (
+                  <li key={p.key}>
+                    <div className="mb-1.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm">
                       <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-indigo-50 text-xs font-semibold text-indigo-600">{i + 1}</span>
-                      <span className="truncate font-medium text-slate-800">{p.name}</span>
-                    </span>
-                    <span className="shrink-0 text-slate-500">
-                      <span className="font-semibold text-slate-900">{p.qty}</span> sold
-                    </span>
-                  </div>
-                  <div className="h-2.5 overflow-hidden rounded-full bg-slate-100">
-                    <div className="h-full rounded-full bg-indigo-500" style={{ width: `${Math.max(4, (p.qty / data.topProducts[0].qty) * 100)}%` }} />
-                  </div>
-                </li>
-              ))}
-            </ol>
-          )}
-        </Card>
-
-        <Card title="Sales by payment mode">
-          <div className="h-72">
-            <ResponsiveContainer width="100%" height="100%">
-              <PieChart>
-                <Pie data={data.categories} dataKey="value" nameKey="name" innerRadius={55} outerRadius={85} paddingAngle={2}>
-                  {data.categories.map((_, i) => (
-                    <Cell key={i} fill={SLICE_COLORS[i % SLICE_COLORS.length]} />
-                  ))}
-                </Pie>
-                <Tooltip formatter={(v) => formatINR(v)} />
-                <Legend iconType="circle" wrapperStyle={{ fontSize: 12 }} />
-              </PieChart>
-            </ResponsiveContainer>
-          </div>
-        </Card>
+                      <span className="min-w-0 flex-1 truncate font-medium text-slate-800" title={p.name}>{p.name}</span>
+                      <span className="order-last w-full pl-7 text-xs text-slate-500 tabular-nums sm:order-none sm:w-auto sm:pl-0">
+                        {['orders', 'kg', 'pcs'].filter(k => k !== metric && p[k]).map(k => p[k] + ' ' + (k === 'orders' && p[k] === 1 ? 'order' : k)).join(' · ')}
+                      </span>
+                      <strong className="shrink-0 tabular-nums text-slate-900">{p[metric]} {metric === 'orders' && p.orders === 1 ? 'order' : metric}</strong>
+                    </div>
+                    <div className="h-2 overflow-hidden rounded-full bg-slate-100">
+                      <div className="h-full rounded-full bg-indigo-500" style={{ width: (100 * p[metric] / data.topProducts[0][metric]) + '%' }} />
+                    </div>
+                  </li>
+                ))}
+              </ol>
+            )}
+          </Card>
+          <Card title="Sales by payment mode">
+            <p className="text-xs text-slate-500">{range.text} · Paid sales</p>
+            {!data.categories.length ? <EmptyState title="No payments in this period" /> : <>
+              <div className="relative my-3 h-44">
+                <ResponsiveContainer width="100%" height="100%">
+                  <PieChart>
+                    <Pie data={data.categories} dataKey="value" nameKey="name" innerRadius={65} outerRadius={84} paddingAngle={1} stroke="none">
+                      {data.categories.map((c, i) => <Cell key={c.name} fill={SLICE_COLORS[i % SLICE_COLORS.length]} />)}
+                    </Pie>
+                    <Tooltip formatter={formatINR2} wrapperStyle={{ zIndex: 1 }} />
+                  </PieChart>
+                </ResponsiveContainer>
+                <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center">
+                  <span className="text-xs text-slate-500">Total paid</span>
+                  <strong className="text-sm text-slate-900">{formatINR2(data.total)}</strong>
+                </div>
+              </div>
+              <ul className="divide-y divide-slate-100 text-sm tabular-nums">
+                {data.categories.map((c, i) => (
+                  <li key={c.name} className="flex flex-wrap items-center gap-2 py-2">
+                    <span className="h-2.5 w-2.5 rounded-full" style={{ background: SLICE_COLORS[i % SLICE_COLORS.length] }} />
+                    <span className="mr-auto text-slate-700">{c.name}</span>
+                    <strong>{formatINR2(c.value)}</strong>
+                    <span className="w-14 text-right text-xs text-slate-500">{c.share.toFixed(1)}%</span>
+                  </li>
+                ))}
+              </ul>
+            </>}
+          </Card>
+        </>}
 
         <Card
           title="Recent sales"
